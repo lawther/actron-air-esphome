@@ -3,6 +3,7 @@ node_modules
 dist
 .venv
 .esphome
+__pycache__
 
 # Home Assistant dev config (runtime files)
 ha-config/.storage/
