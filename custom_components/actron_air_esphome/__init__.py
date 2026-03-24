@@ -18,7 +18,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [Platform.CLIMATE]
 
 # Frontend card registration
-CARD_URL = f"/local/{DOMAIN}/actron-air-esphome-card.js"
+CARD_URL = f"/local/custom_components/{DOMAIN}/frontend/actron-air-esphome-card.js"
 
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:

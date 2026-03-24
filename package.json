@@ -21,7 +21,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm run lint:biome && pnpm run lint:types && pnpm lint:knip && vite build",
+    "build": "pnpm run lint:biome && pnpm run lint:types && pnpm lint:knip && vite build && cp dist/assets/index*.js custom_components/actron_air_esphome/frontend/actron-air-esphome-card.js",
     "lint:biome": "biome check",
     "lint:types": "tsc --noEmit",
     "lint:knip": "knip",
