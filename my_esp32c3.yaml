@@ -9,7 +9,7 @@ substitutions:
   voltage_temp_up: "920.0"
   voltage_temp_down: "782.0"
   voltage_timer: "862"
-  voltage_timer_up: "828.0"
+  voltage_timer_up: "835.0"
   voltage_timer_down: "808.0"
   voltage_zone_1: "725.0"
   voltage_zone_2: "663.0"
