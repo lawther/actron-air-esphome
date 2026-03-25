@@ -5,6 +5,7 @@ dist
 .esphome
 __pycache__
 secrets.yaml
+.DS_Store
 
 # Home Assistant dev config (runtime files)
 ha-config/.storage/
