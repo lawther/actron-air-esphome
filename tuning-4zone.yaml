@@ -1,3 +1,10 @@
+# ESPHome configuration for tuning button voltages on 4-zone Actron Air keypads 
+#
+# Initial voltages based on community reported values.
+#
+# Use this to determine the correct voltages for your specific keypad.
+#
+
 substitutions:
   gpio_keypad_pin: "GPIO4"
   gpio_i2c_scl: "GPIO3"
@@ -14,6 +21,7 @@ substitutions:
   voltage_zone_1: "725.0"
   voltage_zone_2: "663.0"
   voltage_zone_3: "695.0"
+  voltage_zone_4: "640.0"
 
 esphome:
   name: "actron-air-tuning"
@@ -571,6 +579,51 @@ button:
     name: "Zone 3 +50 (745.0 mV)"
     on_press:
       - lambda: id(dac_value)=745.0; id(press_button).press();
+
+  - platform: template
+    name: "Zone 4"
+    on_press:
+      - lambda: id(dac_value)=${voltage_zone_4}; id(press_button).press();
+  - platform: template
+    name: "Zone 4 -50 (590.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=590.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 -40 (600.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=600.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 -30 (610.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=610.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 -20 (620.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=620.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 -10 (630.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=630.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 +10 (650.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=650.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 +20 (660.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=660.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 +30 (670.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=670.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 +40 (680.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=680.0; id(press_button).press();
+  - platform: template
+    name: "Zone 4 +50 (690.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=690.0; id(press_button).press();
 
 external_components:
   - source:
