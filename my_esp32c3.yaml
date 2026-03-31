@@ -1,19 +1,58 @@
 substitutions:
+  # Voltage Range Mapping (mV)
+  # -------------------------
+  # 5000.0 +-----------------------+ Power
+  #        |                       |
+  #  970.0 +-----------------------+ Mode
+  #        |                       |
+  #  885.0 + - - - - - - - - - - - +
+  #  875.0 |       Temp Up         | (Reliable 865-885)
+  #  865.0 + - - - - - - - - - - - +
+  #  855.0 +-----------------------+ Transition to Temp Up
+  #  852.0 + - - - - - - - - - - - +
+  #  847.0 |        Timer          | (Reliable 842-852)
+  #  842.0 + - - - - - - - - - - - +
+  #  835.0 +-----------------------+ Transition to Timer
+  #  825.0 + - - - - - - - - - - - +
+  #  815.0 |       Timer Up        | (Reliable 805-825)
+  #  805.0 + - - - - - - - - - - - +
+  #  800.0 +-----------------------+ Transition to Timer Down
+  #  798.0 + - - - - - - - - - - - +
+  #  793.0 |      Timer Down       | (Reliable 788-798)
+  #  788.0 + - - - - - - - - - - - +
+  #  778.0 +-----------------------+ Transition to Temp Down
+  #  772.0 + - - - - - - - - - - - +
+  #  762.0 |      Temp Down        | (Reliable 752-772)
+  #  752.0 + - - - - - - - - - - - +
+  #  742.0 +-----------------------+ Transition to Fan
+  #  737.0 |         Fan           | (Reliable 737)
+  #  725.0 +-----------------------+ Transition to Zone 1
+  #  717.0 + - - - - - - - - - - - +
+  #  712.0 |       Zone 1          | (Reliable 707-717)
+  #  707.0 + - - - - - - - - - - - +
+  #        +-----------------------+
+  #  673.0 |       Zone 3          | (Reliable 673)
+  #  663.0 +-----------------------+ Transition to Zone 2
+  #  653.0 + - - - - - - - - - - - +
+  #  638.0 |       Zone 2          | (Reliable 623-653)
+  #  623.0 + - - - - - - - - - - - +
+  #  613.0 +-----------------------+ (End/Nothing)
+  #
   gpio_keypad_pin: "GPIO4"
   gpio_i2c_scl: "GPIO3"
   gpio_i2c_sda: "GPIO10"
   dac_output_address: "0x60"
   voltage_power: "5000.0"
-  voltage_fan: "757.0"
+  voltage_fan: "737.0"       # Reliable range: ~737. At 747+ overlaps Temp Down.
   voltage_mode: "970.0"
-  voltage_temp_up: "905.0"
-  voltage_temp_down: "782.0"
-  voltage_timer: "862"
-  voltage_timer_up: "835.0"
-  voltage_timer_down: "808.0"
-  voltage_zone_1: "725.0"
-  voltage_zone_2: "663.0"
-  voltage_zone_3: "695.0"
+  voltage_temp_up: "875.0"   # Reliable range: [865, 885]. At 855 becomes Timer.
+  voltage_temp_down: "762.0" # Reliable range: [752, 772]. At 742 becomes Fan.
+  voltage_timer: "847.0"     # Reliable range: [842, 852]. At 862 overlaps Temp Up.
+  voltage_timer_up: "815.0"   # Reliable range: [805, 825]. At 835+ becomes Timer.
+  voltage_timer_down: "793.0" # Reliable range: [788, 798]. At 808+ becomes Timer Up.
+  voltage_zone_1: "712.0"    # Reliable range: [707, 717]. At 725+ becomes Fan.
+  voltage_zone_2: "638.0"    # Reliable range: [623, 653]. At 613 becomes Nothing.
+  voltage_zone_3: "673.0"    # Reliable range: ~673. At 663 becomes Zone 2.
 
 esphome:
   name: "actron-air"

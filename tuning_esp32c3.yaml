@@ -1,0 +1,582 @@
+substitutions:
+  gpio_keypad_pin: "GPIO4"
+  gpio_i2c_scl: "GPIO3"
+  gpio_i2c_sda: "GPIO10"
+  dac_output_address: "0x60"
+  voltage_power: "5000.0"
+  voltage_fan: "757.0"
+  voltage_mode: "970.0"
+  voltage_temp_up: "905.0"
+  voltage_temp_down: "782.0"
+  voltage_timer: "862.0"
+  voltage_timer_up: "835.0"
+  voltage_timer_down: "808.0"
+  voltage_zone_1: "725.0"
+  voltage_zone_2: "663.0"
+  voltage_zone_3: "695.0"
+
+esphome:
+  name: "actron-air-tuning"
+  friendly_name: "Actron Air Tuning"
+  min_version: 2025.11.0
+
+esp32:
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Actron Tuning Hotspot"
+    password: !secret wifi_ap_password
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+captive_portal:
+
+web_server:
+  port: 80
+
+i2c:
+  sda: ${gpio_i2c_sda}
+  scl: ${gpio_i2c_scl}
+
+output:
+  - platform: mcp4725
+    id: dac_output
+    address: ${dac_output_address}
+
+globals:
+  - id: dac_value
+    type: double
+  - id: prev_fan
+    type: std::string
+    initial_value: '"Unset"'
+  - id: last_press_ms
+    type: uint32_t
+    initial_value: '0'
+
+number:
+  - platform: template
+    name: "DAC Output milliVolts"
+    icon: mdi:flash-triangle
+    min_value: 0
+    max_value: 5000
+    step: 0.1
+    optimistic: true
+    on_value:
+      then:
+        lambda: |-
+          id(dac_output).set_level((x / 5000.0));
+
+button:
+  - platform: template
+    name: "Press"
+    id: press_button
+    internal: true
+    on_press:
+      - if:
+          condition:
+            lambda: 'return (millis() - id(last_press_ms)) >= 1000;'
+          else:
+            - logger.log: Button press ignored (cooldown)
+          then:
+            - logger.log: Button Pressed
+            - lambda: |-
+                id(last_press_ms) = millis();
+                id(dac_output).set_level((id(dac_value) / 5000.0));
+            - delay: 250ms
+            - lambda: |-
+                id(dac_output).set_level((0.0 / 5000.0));
+            - delay: 250ms
+
+  - platform: template
+    name: "Power"
+    on_press:
+      - lambda: id(dac_value)=${voltage_power}; id(press_button).press();
+  - platform: template
+    name: "Power -50 (4950.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=4950.0; id(press_button).press();
+  - platform: template
+    name: "Power -40 (4960.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=4960.0; id(press_button).press();
+  - platform: template
+    name: "Power -30 (4970.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=4970.0; id(press_button).press();
+  - platform: template
+    name: "Power -20 (4980.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=4980.0; id(press_button).press();
+  - platform: template
+    name: "Power -10 (4990.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=4990.0; id(press_button).press();
+
+  - platform: template
+    name: "Fan"
+    on_press:
+      - lambda: id(dac_value)=${voltage_fan}; id(press_button).press();
+  - platform: template
+    name: "Fan -50 (707.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=707.0; id(press_button).press();
+  - platform: template
+    name: "Fan -40 (717.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=717.0; id(press_button).press();
+  - platform: template
+    name: "Fan -30 (727.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=727.0; id(press_button).press();
+  - platform: template
+    name: "Fan -20 (737.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=737.0; id(press_button).press();
+  - platform: template
+    name: "Fan -10 (747.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=747.0; id(press_button).press();
+  - platform: template
+    name: "Fan +10 (767.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=767.0; id(press_button).press();
+  - platform: template
+    name: "Fan +20 (777.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=777.0; id(press_button).press();
+  - platform: template
+    name: "Fan +30 (787.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=787.0; id(press_button).press();
+  - platform: template
+    name: "Fan +40 (797.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=797.0; id(press_button).press();
+  - platform: template
+    name: "Fan +50 (807.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=807.0; id(press_button).press();
+
+  - platform: template
+    name: "Mode"
+    on_press:
+      - lambda: id(dac_value)=${voltage_mode}; id(press_button).press();
+  - platform: template
+    name: "Mode -50 (920.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=920.0; id(press_button).press();
+  - platform: template
+    name: "Mode -40 (930.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=930.0; id(press_button).press();
+  - platform: template
+    name: "Mode -30 (940.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=940.0; id(press_button).press();
+  - platform: template
+    name: "Mode -20 (950.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=950.0; id(press_button).press();
+  - platform: template
+    name: "Mode -10 (960.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=960.0; id(press_button).press();
+  - platform: template
+    name: "Mode +10 (980.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=980.0; id(press_button).press();
+  - platform: template
+    name: "Mode +20 (990.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=990.0; id(press_button).press();
+  - platform: template
+    name: "Mode +30 (1000.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=1000.0; id(press_button).press();
+  - platform: template
+    name: "Mode +40 (1010.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=1010.0; id(press_button).press();
+  - platform: template
+    name: "Mode +50 (1020.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=1020.0; id(press_button).press();
+
+  - platform: template
+    name: "Temp Up"
+    on_press:
+      - lambda: id(dac_value)=${voltage_temp_up}; id(press_button).press();
+  - platform: template
+    name: "Temp Up -50 (855.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=855.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up -40 (865.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=865.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up -30 (875.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=875.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up -20 (885.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=885.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up -10 (895.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=895.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up +10 (915.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=915.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up +20 (925.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=925.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up +30 (935.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=935.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up +40 (945.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=945.0; id(press_button).press();
+  - platform: template
+    name: "Temp Up +50 (955.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=955.0; id(press_button).press();
+
+  - platform: template
+    name: "Temp Down"
+    on_press:
+      - lambda: id(dac_value)=${voltage_temp_down}; id(press_button).press();
+  - platform: template
+    name: "Temp Down -50 (732.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=732.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down -40 (742.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=742.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down -30 (752.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=752.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down -20 (762.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=762.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down -10 (772.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=772.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down +10 (792.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=792.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down +20 (802.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=802.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down +30 (812.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=812.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down +40 (822.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=822.0; id(press_button).press();
+  - platform: template
+    name: "Temp Down +50 (832.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=832.0; id(press_button).press();
+
+  - platform: template
+    name: "Timer"
+    on_press:
+      - lambda: id(dac_value)=${voltage_timer}; id(press_button).press();
+  - platform: template
+    name: "Timer -50 (812.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=812.0; id(press_button).press();
+  - platform: template
+    name: "Timer -40 (822.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=822.0; id(press_button).press();
+  - platform: template
+    name: "Timer -30 (832.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=832.0; id(press_button).press();
+  - platform: template
+    name: "Timer -20 (842.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=842.0; id(press_button).press();
+  - platform: template
+    name: "Timer -10 (852.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=852.0; id(press_button).press();
+  - platform: template
+    name: "Timer +10 (872.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=872.0; id(press_button).press();
+  - platform: template
+    name: "Timer +20 (882.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=882.0; id(press_button).press();
+  - platform: template
+    name: "Timer +30 (892.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=892.0; id(press_button).press();
+  - platform: template
+    name: "Timer +40 (902.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=902.0; id(press_button).press();
+  - platform: template
+    name: "Timer +50 (912.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=912.0; id(press_button).press();
+
+  - platform: template
+    name: "Timer Up Button"
+    on_press:
+      - lambda: id(dac_value)=${voltage_timer_up}; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button -50 (785.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=785.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button -40 (795.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=795.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button -30 (805.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=805.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button -20 (815.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=815.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button -10 (825.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=825.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button +10 (845.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=845.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button +20 (855.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=855.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button +30 (865.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=865.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button +40 (875.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=875.0; id(press_button).press();
+  - platform: template
+    name: "Timer Up Button +50 (885.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=885.0; id(press_button).press();
+
+  - platform: template
+    name: "Timer Down Button"
+    on_press:
+      - lambda: id(dac_value)=${voltage_timer_down}; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button -50 (758.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=758.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button -40 (768.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=768.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button -30 (778.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=778.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button -20 (788.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=788.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button -10 (798.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=798.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button +10 (818.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=818.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button +20 (828.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=828.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button +30 (838.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=838.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button +40 (848.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=848.0; id(press_button).press();
+  - platform: template
+    name: "Timer Down Button +50 (858.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=858.0; id(press_button).press();
+
+  - platform: template
+    name: "Zone 1"
+    on_press:
+      - lambda: id(dac_value)=${voltage_zone_1}; id(press_button).press();
+  - platform: template
+    name: "Zone 1 -50 (675.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=675.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 -40 (685.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=685.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 -30 (695.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=695.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 -20 (705.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=705.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 -10 (715.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=715.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 +10 (735.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=735.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 +20 (745.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=745.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 +30 (755.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=755.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 +40 (765.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=765.0; id(press_button).press();
+  - platform: template
+    name: "Zone 1 +50 (775.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=775.0; id(press_button).press();
+
+  - platform: template
+    name: "Zone 2"
+    on_press:
+      - lambda: id(dac_value)=${voltage_zone_2}; id(press_button).press();
+  - platform: template
+    name: "Zone 2 -50 (613.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=613.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 -40 (623.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=623.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 -30 (633.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=633.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 -20 (643.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=643.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 -10 (653.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=653.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 +10 (673.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=673.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 +20 (683.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=683.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 +30 (693.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=693.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 +40 (703.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=703.0; id(press_button).press();
+  - platform: template
+    name: "Zone 2 +50 (713.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=713.0; id(press_button).press();
+
+  - platform: template
+    name: "Zone 3"
+    on_press:
+      - lambda: id(dac_value)=${voltage_zone_3}; id(press_button).press();
+  - platform: template
+    name: "Zone 3 -50 (645.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=645.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 -40 (655.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=655.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 -30 (665.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=665.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 -20 (675.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=675.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 -10 (685.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=685.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 +10 (705.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=705.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 +20 (715.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=715.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 +30 (725.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=725.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 +40 (735.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=735.0; id(press_button).press();
+  - platform: template
+    name: "Zone 3 +50 (745.0 mV)"
+    on_press:
+      - lambda: id(dac_value)=745.0; id(press_button).press();
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+actron_air_esphome:
+  id: actron_air_esphome_1
+  pin: ${gpio_keypad_pin}
