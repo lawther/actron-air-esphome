@@ -3,7 +3,11 @@ substitutions:
   # -------------------------
   # 5000.0 +-----------------------+ Power
   #        |                       |
-  #  970.0 +-----------------------+ Mode
+  #  970.0 +-----------------------+ Transition (Unclear)
+  #  965.0 + - - - - - - - - - - - +
+  #  955.0 |         Mode          | (Reliable 950-960)
+  #  945.0 + - - - - - - - - - - - +
+  #  940.0 +-----------------------+ Transition to Nothing
   #        |                       |
   #  885.0 + - - - - - - - - - - - +
   #  875.0 |       Temp Up         | (Reliable 865-885)
@@ -44,7 +48,7 @@ substitutions:
   dac_output_address: "0x60"
   voltage_power: "5000.0"
   voltage_fan: "737.0"       # Reliable range: ~737. At 747+ overlaps Temp Down.
-  voltage_mode: "970.0"
+  voltage_mode: "955.0"       # Reliable range: [950, 960]. At 970 becomes Unclear.
   voltage_temp_up: "875.0"   # Reliable range: [865, 885]. At 855 becomes Timer.
   voltage_temp_down: "762.0" # Reliable range: [752, 772]. At 742 becomes Fan.
   voltage_timer: "847.0"     # Reliable range: [842, 852]. At 862 overlaps Temp Up.
